@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <title>بررسی شرایط آیین‌نامه مشتریان</title>
+  <style>
+    body {font-family: tahoma; background:#f2f2f2; padding:20px; direction: rtl;}
+    .box {
+      background:#fff; padding:20px; margin:auto; max-width:750px;
+      border-radius:12px; box-shadow:0 3px 8px rgba(0,0,0,0.2);
+    }
+    label {display:block; margin-top:12px; font-weight:bold;}
+    select, input {
+      width:100%; padding:8px; margin-top:5px;
+      border:1px solid #ccc; border-radius:6px; text-align:right;
+    }
+    button {
+      margin-top:20px; padding:12px 25px; background:#007bff;
+      border:none; color:#fff; border-radius:6px; cursor:pointer;
+    }
+    #result {
+      margin-top:20px; padding:15px; border-radius:8px;
+      font-weight:bold; white-space:pre-line;
+    }
+    .ok {background:#d4edda; color:#155724;}
+    .no {background:#f8d7da; color:#721c24;}
+  </style>
+</head>
+<body>
+
+  <div class="box">
+    <h2>فرم بررسی شرایط خرید اعتباری طبق آیین‌نامه</h2>
+
+    <label>نوع سازمان:</label>
+    <select id="orgType">
+      <option value="responsibility">شرکت با مسئولیت محدود</option>
+      <option value="private">شرکت سهامی خاص</option>
+      <option value="public">شرکت سهامی عام</option>
+      <option value="gov">نهاد دولتی/عمومی</option>
+      <option value="other">سایر</option>
+    </select>
+
+    <label>سرمایه ثبتی (ریال):</label>
+    <input type="number" id="capital" min="0" placeholder="مثلا 150000000000">
+
+    <label>نوع ضمانت:</label>
+    <select id="guarantee">
+      <option value="deposit">سپرده نقدی</option>
+      <option value="bank">ضمانت‌نامه بانکی</option>
+      <option value="check">چک صیادی</option>
+      <option value="none">بدون ضمانت</option>
+    </select>
+
+    <label>مبلغ اعتبار درخواستی (ریال):</label>
+    <input type="number" id="request" min="0" placeholder="مثلا 5000000000">
+
+    <button onclick="checkEligibility()">بررسی شرایط</button>
+
+    <div id="result"></div>
+  </div>
+
+<script>
+// تبدیل عدد به ریال با جداکننده هزار
+function formatRial(num) {
+  return num.toLocaleString('fa-IR') + " ریال";
+}
+
+// نام ضمانت
+function guaranteeName(val) {
+  switch(val) {
+    case "deposit": return "سپرده نقدی";
+    case "bank": return "ضمانت‌نامه بانکی";
+    case "check": return "چک صیادی";
+    default: return "بدون ضمانت";
+  }
+}
+
+function checkEligibility() {
+  const orgType = document.getElementById('orgType').value;
+  const capital = parseInt(document.getElementById('capital').value);
+  const guarantee = document.getElementById('guarantee').value;
+  const request = parseInt(document.getElementById('request').value);
+
+  let msg = "";
+  let creditLimit = 0;
+  let settlementDays = 14;
+  let penalty = "۰.۲٪ در روز از پاییز ۱۴۰۴";
+  let allowed = false;
+
+  // قوانین آیین نامه
+  if (guarantee !== "none") {
+    // حالت با ضمانت: ضریب بر اساس نوع ضمانت
+    let factor = 1;
+    if (guarantee === "bank") factor = 3; // ضمانت بانکی = ۳ برابر
+    if (guarantee === "check") factor = 1; // چک صیادی = ۱ برابر
+    if (guarantee === "deposit") factor = 1; // سپرده نقدی = ۱ برابر
+
+    creditLimit = Math.min(capital * factor, 20000000000); // سقف حداکثر ۲۰ میلیارد ریال
+    allowed = (request <= creditLimit);
+
+    msg = allowed
+      ? `✅ با ارائه ${guaranteeName(guarantee)} امکان خرید وجود دارد.
+سقف اعتبار: ${formatRial(creditLimit)}
+مهلت تسویه: ${settlementDays} روز
+جریمه دیرکرد: ${penalty}`
+      : `❌ مبلغ درخواستی (${formatRial(request)}) بیش از سقف مجاز (${formatRial(creditLimit)}) است.`;
+  } else {
+    // حالت بدون ضمانت
+    if (orgType === "gov") {
+      creditLimit = 5000000000; // ۵ میلیارد ریال
+      settlementDays = 30;
+      allowed = (request <= creditLimit);
+
+      msg = allowed
+        ? `✅ نهاد دولتی/عمومی می‌تواند بدون ضمانت خرید کند.
+سقف اعتبار: ${formatRial(creditLimit)}
+مهلت تسویه: ${settlementDays} روز
+جریمه دیرکرد: ${penalty}`
+        : `❌ مبلغ درخواستی (${formatRial(request)}) بیش از سقف مجاز (${formatRial(creditLimit)}) است.`;
+    } else if (capital >= 100000000000) { // حداقل ۱۰۰ میلیارد ریال
+      creditLimit = capital / 3;
+      settlementDays = 14;
+      allowed = (request <= creditLimit);
+
+      msg = allowed
+        ? `✅ امکان خرید بدون ضمانت وجود دارد.
+سقف اعتبار: ${formatRial(creditLimit)} (یک‌سوم سرمایه ثبتی)
+مهلت تسویه: ${settlementDays} روز
+جریمه دیرکرد: ${penalty}`
+        : `❌ مبلغ درخواستی (${formatRial(request)}) بیش از سقف مجاز (${formatRial(creditLimit)}) است.`;
+    } else {
+      msg = "❌ شرایط خرید اعتباری بدون ضمانت فراهم نیست (سرمایه ثبتی کمتر از ۱۰۰ میلیارد ریال).";
+    }
+  }
+
+  // نکول
+  msg += `\n⚠️ نکول: صورتحساب پرداخت‌نشده بیش از ۱۸۰ روز → نکول و قطع همکاری.`;
+
+  const resultBox = document.getElementById('result');
+  resultBox.innerText = msg;
+  resultBox.className = allowed ? "ok" : "no";
+}
+</script>
+
+</body>
+</html>
