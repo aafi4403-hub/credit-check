@@ -1,207 +1,801 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<title>سیستم پیشنهاد اعتباری طبق آیین‌نامه</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سامانه پیشنهاد قرارداد هوشمند - مستربلیط</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3c72;
+            --primary-light: #2a5298;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gradient: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            --gradient-success: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            --gradient-warning: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+            --shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 12px 30px rgba(0, 0, 0, 0.15);
+            --radius: 15px;
+            --radius-sm: 10px;
+            --transition: all 0.3s ease;
+        }
 
-<style>
-body{
-    font-family: Vazirmatn, sans-serif;
-    background: linear-gradient(120deg,#0f2027,#203a43,#2c5364);
-    background-size:400% 400%;
-    animation:bg 16s infinite;
-    color:#fff;
-    padding:30px;
-}
-@keyframes bg{
-    0%{background-position:0% 50%}
-    50%{background-position:100% 50%}
-    100%{background-position:0% 50%}
-}
-.card{
-    max-width:1150px;
-    margin:auto;
-    background:rgba(0,0,0,.35);
-    padding:30px;
-    border-radius:22px;
-    backdrop-filter:blur(10px);
-}
-h1{
-    font-size:22px;
-    border-bottom:1px solid rgba(255,255,255,.3);
-    padding-bottom:12px;
-}
-label{display:block;margin-top:16px;font-size:14px}
-input,select{
-    width:100%;
-    padding:10px;
-    border-radius:10px;
-    border:none;
-    margin-top:6px;
-}
-input[type=checkbox]{
-    width:auto;
-    margin-left:6px
-}
-button{
-    margin-top:30px;
-    width:100%;
-    padding:16px;
-    font-size:16px;
-    border:none;
-    border-radius:16px;
-    background:#00e5ff;
-    font-weight:bold;
-    cursor:pointer;
-}
-.result{
-    margin-top:30px;
-    background:rgba(0,0,0,.45);
-    padding:24px;
-    border-radius:18px;
-    line-height:2;
-}
-.ok{color:#7CFC00}
-.no{color:#ff6b6b}
-.warn{color:#ffd166}
-.small{opacity:.85;font-size:13px}
-</style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header-main {
+            background: var(--gradient);
+            color: white;
+            padding: 2.5rem 0;
+            border-radius: 0 0 var(--radius) var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-main:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,160L48,170.7C96,181,192,203,288,197.3C384,192,480,160,576,160C672,160,768,192,864,192C960,192,1056,160,1152,138.7C1248,117,1344,107,1392,101.3L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: cover;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-custom {
+            background: white;
+            border-radius: var(--radius);
+            border: none;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-custom:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-header-custom {
+            background: var(--gradient);
+            color: white;
+            padding: 1.2rem 1.5rem;
+            border-bottom: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .card-header-success {
+            background: var(--gradient-success);
+        }
+
+        .card-header-warning {
+            background: var(--gradient-warning);
+        }
+
+        .card-header-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        }
+
+        .form-section {
+            background: white;
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-control-custom {
+            border: 2px solid #e9ecef;
+            border-radius: var(--radius-sm);
+            padding: 0.75rem 1rem;
+            transition: var(--transition);
+            font-size: 0.95rem;
+        }
+
+        .form-control-custom:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 0.25rem rgba(30, 60, 114, 0.25);
+        }
+
+        .form-check-custom {
+            padding-right: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-check-input {
+            width: 1.2em;
+            height: 1.2em;
+            margin-top: 0.15em;
+            margin-right: -1.5em;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-custom {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(30, 60, 114, 0.3);
+        }
+
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 60, 114, 0.4);
+            color: white;
+        }
+
+        .btn-success-custom {
+            background: var(--gradient-success);
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-reset {
+            background: #6c757d;
+            color: white;
+        }
+
+        .result-container {
+            display: none;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .contract-suggestion {
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+            background: white;
+            box-shadow: var(--shadow);
+        }
+
+        .contract-suggestion:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 8px;
+            height: 100%;
+        }
+
+        .suggestion-cash:before { background: var(--success); }
+        .suggestion-guaranteed:before { background: var(--primary); }
+        .suggestion-contract:before { background: var(--warning); }
+        .suggestion-nocontract:before { background: var(--info); }
+
+        .badge-contract {
+            font-size: 0.8rem;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .badge-cash { background: #d4edda; color: #155724; }
+        .badge-guaranteed { background: #d1ecf1; color: #0c5460; }
+        .badge-contract-only { background: #fff3cd; color: #856404; }
+        .badge-nocontract { background: #d6d8db; color: #383d41; }
+
+        .list-custom {
+            list-style: none;
+            padding-right: 0;
+        }
+
+        .list-custom li {
+            padding: 0.6rem 0;
+            border-bottom: 1px dashed #eee;
+            position: relative;
+            padding-right: 2rem;
+        }
+
+        .list-custom li:before {
+            content: "✓";
+            position: absolute;
+            right: 0;
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .list-warning li:before {
+            content: "⚠";
+            color: var(--warning);
+        }
+
+        .progress-container {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 10px;
+            margin: 1.5rem 0;
+            overflow: hidden;
+        }
+
+        .progress-bar-custom {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        .match-percentage {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .step-indicator:before {
+            content: '';
+            position: absolute;
+            top: 24px;
+            right: 0;
+            width: 100%;
+            height: 3px;
+            background: #e9ecef;
+            z-index: 1;
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: #e9ecef;
+            color: #6c757d;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin: 0 auto 0.5rem;
+            transition: var(--transition);
+        }
+
+        .step.active .step-number {
+            background: var(--gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(30, 60, 114, 0.3);
+        }
+
+        .step.completed .step-number {
+            background: var(--gradient-success);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #6c757d;
+        }
+
+        .step.active .step-label {
+            color: var(--primary);
+        }
+
+        .alert-custom {
+            border-radius: var(--radius-sm);
+            border-right: 4px solid;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .icon-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-left: 1rem;
+            flex-shrink: 0;
+        }
+
+        .icon-cash { background: #d4edda; color: #28a745; }
+        .icon-guaranteed { background: #d1ecf1; color: #17a2b8; }
+        .icon-contract { background: #fff3cd; color: #ffc107; }
+        .icon-nocontract { background: #d6d8db; color: #6c757d; }
+
+        .highlight {
+            background-color: #fff3cd;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .compatibility-score {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @media (max-width: 768px) {
+            .header-main {
+                padding: 1.5rem 0;
+            }
+            
+            .form-section {
+                padding: 1.5rem;
+            }
+            
+            .step-indicator {
+                margin-bottom: 2rem;
+            }
+            
+            .step-number {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+            
+            .step-label {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
 </head>
-
 <body>
+    <div class="header-main">
+        <div class="container header-content">
+            <div class="row align-items-center">
+                <div class="col-lg-10">
+                    <h1 class="display-6 fw-bold mb-2"><i class="fas fa-handshake me-2"></i>سامانه پیشنهاد قرارداد هوشمند</h1>
+                    <p class="lead mb-0">بر اساس آیین‌نامه مدیریت حساب مشتریان - نسخه 3 | اپراتور محترم، اطلاعات شرکت مبدأ را وارد کنید</p>
+                </div>
+                <div class="col-lg-2 text-lg-end mt-3 mt-lg-0">
+                    <div class="bg-white text-primary rounded-pill px-3 py-2 d-inline-block">
+                        <i class="fas fa-user-tie me-2"></i>اپراتور
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<div class="card">
-<h1>تحلیل و پیشنهاد قرارداد اعتباری مشتری سازمانی</h1>
+    <div class="container">
+        <div class="step-indicator">
+            <div class="step active">
+                <div class="step-number">1</div>
+                <div class="step-label">اطلاعات شرکت</div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-label">پیشنهاد قرارداد</div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-label">جزئیات و اقدام</div>
+            </div>
+        </div>
 
-<label>نوع سازمان</label>
-<select id="orgType">
-    <option value="private">خصوصی</option>
-    <option value="government">دولتی / عمومی</option>
-</select>
+        <div class="form-section" id="companyInfoForm">
+            <h3 class="mb-4 text-primary"><i class="fas fa-building me-2"></i>اطلاعات شرکت مبدأ</h3>
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">نام کامل شرکت <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control form-control-custom" id="companyName" placeholder="نام کامل شرکت مطابق روزنامه رسمی" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">نوع شرکت <span class="text-danger">*</span></label>
+                        <select class="form-select form-control-custom" id="companyType" required>
+                            <option value="">انتخاب کنید</option>
+                            <option value="مسئولیت محدود">شرکت مسئولیت محدود</option>
+                            <option value="سهامی خاص">شرکت سهامی خاص</option>
+                            <option value="سهامی عام">شرکت سهامی عام</option>
+                            <option value="تعاونی">شرکت تعاونی</option>
+                            <option value="دولتی">نهاد دولتی</option>
+                            <option value="سایر">سایر</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">سرمایه ثبتی (ریال) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control form-control-custom" id="capital" placeholder="مثلا: 100000000000" required>
+                        <div class="form-text">سرمایه ثبت شده در روزنامه رسمی</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">وضعیت شرکت در روزنامه رسمی <span class="text-danger">*</span></label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check form-check-custom">
+                                <input class="form-check-input" type="radio" name="status" id="statusActive" value="فعال" required>
+                                <label class="form-check-label" for="statusActive">فعال</label>
+                            </div>
+                            <div class="form-check form-check-custom">
+                                <input class="form-check-input" type="radio" name="status" id="statusInactive" value="غیرفعال">
+                                <label class="form-check-label" for="statusInactive">غیرفعال</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">مدارک و شرایط ویژه شرکت</label>
+                        <div class="border rounded p-3">
+                            <div class="form-check form-check-custom mb-2">
+                                <input class="form-check-input" type="checkbox" id="hasLicense" value="1">
+                                <label class="form-check-label" for="hasLicense">دارای مجوز رسمی ثبت شده</label>
+                            </div>
+                            <div class="form-check form-check-custom mb-2">
+                                <input class="form-check-input" type="checkbox" id="hasProduct" value="1">
+                                <label class="form-check-label" for="hasProduct">دارای محصول ثبت شده</label>
+                            </div>
+                            <div class="form-check form-check-custom mb-2">
+                                <input class="form-check-input" type="checkbox" id="hasGovContract" value="1">
+                                <label class="form-check-label" for="hasGovContract">دارای قرارداد دولتی/عمومی</label>
+                            </div>
+                            <div class="form-check form-check-custom mb-2">
+                                <input class="form-check-input" type="checkbox" id="isBoursi" value="1">
+                                <label class="form-check-label" for="isBoursi">شرکت بورسی</label>
+                            </div>
+                            <div class="form-check form-check-custom mb-2">
+                                <input class="form-check-input" type="checkbox" id="hasBoursiShareholder" value="1">
+                                <label class="form-check-label" for="hasBoursiShareholder">سهامدار بورسی/دولتی دارد</label>
+                            </div>
+                            <div class="form-check form-check-custom">
+                                <input class="form-check-input" type="checkbox" id="hasCheckHistory" value="1">
+                                <label class="form-check-label" for="hasCheckHistory">سابقه چک برگشتی دارد</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">آیا می‌تواند ضمانت ارائه دهد؟</label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check form-check-custom">
+                                <input class="form-check-input" type="radio" name="guarantee" id="guaranteeYes" value="دارد">
+                                <label class="form-check-label" for="guaranteeYes">بله</label>
+                            </div>
+                            <div class="form-check form-check-custom">
+                                <input class="form-check-input" type="radio" name="guarantee" id="guaranteeNo" value="ندارد">
+                                <label class="form-check-label" for="guaranteeNo">خیر</label>
+                            </div>
+                            <div class="form-check form-check-custom">
+                                <input class="form-check-input" type="radio" name="guarantee" id="guaranteeUnknown" value="نامشخص" checked>
+                                <label class="form-check-label" for="guaranteeUnknown">نامشخص</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">نوع ضمانت در صورت تمایل</label>
+                        <select class="form-select form-control-custom" id="guaranteeType">
+                            <option value="">انتخاب کنید</option>
+                            <option value="چک صیادی">چک صیادی</option>
+                            <option value="ضمانت نامه بانکی">ضمانت نامه بانکی</option>
+                            <option value="دیپوزیت نقدی">دیپوزیت نقدی</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">سابقه همکاری با مستربلیط</label>
+                        <select class="form-select form-control-custom" id="cooperationHistory">
+                            <option value="0">بدون سابقه</option>
+                            <option value="1">کمتر از 6 ماه</option>
+                            <option value="2">6 ماه تا 1 سال</option>
+                            <option value="3">بیش از 1 سال</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                <div>
+                    <button type="button" class="btn btn-reset btn-custom" onclick="resetForm()">
+                        <i class="fas fa-redo me-2"></i>پاک کردن فرم
+                    </button>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-success-custom btn-custom" onclick="analyzeAndSuggest()" id="analyzeBtn">
+                        <i class="fas fa-search me-2"></i>تجزیه و تحلیل و پیشنهاد قرارداد
+                    </button>
+                </div>
+            </div>
+        </div>
 
-<label>نوع شخصیت حقوقی</label>
-<select id="legalType">
-    <option value="llc">مسئولیت محدود</option>
-    <option value="other">سایر</option>
-</select>
+        <div class="result-container" id="resultContainer">
+            <div class="card-custom mb-4">
+                <div class="card-header-custom">
+                    <i class="fas fa-info-circle me-2"></i>خلاصه اطلاعات شرکت
+                </div>
+                <div class="card-body">
+                    <div class="row" id="companySummary">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-custom mb-4">
+                <div class="card-header-custom card-header-success">
+                    <i class="fas fa-lightbulb me-2"></i>پیشنهاد هوشمند سامانه
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center mb-4">
+                        <div class="col-md-8">
+                            <h4 id="suggestionTitle" class="text-primary mb-2"></h4>
+                            <p id="suggestionDescription" class="mb-0"></p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <div class="match-percentage" id="matchPercentage">0%</div>
+                            <div class="compatibility-score">سطح تطابق با آیین‌نامه</div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar-custom bg-success" id="matchProgress" style="width: 0%"></div>
+                    </div>
+                    
+                    <div class="contract-suggestion mt-4" id="contractSuggestionBox">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-custom">
+                <div class="card-header-custom">
+                    <i class="fas fa-balance-scale me-2"></i>مقایسه همه گزینه‌های ممکن
+                </div>
+                <div class="card-body">
+                    <div class="row" id="allOptions">
+                    </div>
+                    
+                    <div class="alert alert-custom alert-warning mt-4">
+                        <div class="d-flex">
+                            <i class="fas fa-exclamation-triangle fa-2x me-3 text-warning"></i>
+                            <div>
+                                <h5 class="alert-heading">توجه اپراتور محترم</h5>
+                                <p class="mb-2">پیشنهاد سامانه بر اساس آیین‌نامه و اطلاعات ورودی است. مسئولیت نهایی اعتبارسنجی با <span class="highlight">تیم مشتریان سازمانی</span> است (مطابق بند 4.3.4 آیین‌نامه).</p>
+                                <p class="mb-0"><strong>اقدام بعدی:</strong> پس از تایید مشتری، مستندات را برای تیم مشتریان سازمانی ارسال کنید.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                        <button type="button" class="btn btn-reset btn-custom" onclick="backToForm()">
+                            <i class="fas fa-arrow-right me-2"></i>بازگشت به فرم
+                        </button>
+                        <div>
+                            <button type="button" class="btn btn-custom me-2" onclick="printSuggestion()">
+                                <i class="fas fa-print me-2"></i>چاپ پیشنهاد
+                            </button>
+                            <button type="button" class="btn btn-success-custom btn-custom" onclick="showContractSteps()">
+                                <i class="fas fa-file-contract me-2"></i>مشاهده مراحل انعقاد قرارداد
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<label>سرمایه ثبتی (ریال)</label>
-<input type="text" id="capital">
+    <div class="modal fade" id="contractStepsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">مراحل انعقاد قرارداد</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modalStepsContent">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<label>مبلغ اعتبار درخواستی (ریال)</label>
-<input type="text" id="requested">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // داده‌های آیین‌نامه
+        const regulations = {
+            contractTypes: {
+                "نقدی": {
+                    name: "نقدی",
+                    description: "سازمان‌هایی که خریدهایشان را نقدی یا پیش‌پرداخت انجام می‌دهند.",
+                    requirements: [
+                        {type: "companyType", value: "any", desc: "هر نوع شرکتی"},
+                        {type: "capital", value: 0, desc: "بدون محدودیت سرمایه"},
+                        {type: "status", value: "فعال", desc: "وضعیت فعال"},
+                        {type: "guarantee", value: false, desc: "نیاز به ضمانت ندارد"}
+                    ],
+                    creditLimit: "صفر",
+                    settlementPeriod: "نقدی/پیش‌پرداخت",
+                    steps: [
+                        "تایید هویت و ثبت سازمان در سامانه",
+                        "ارائه خدمات با دریافت پرداخت نقدی/پیش‌پرداخت",
+                        "صدور فاکتور و ثبت در سامانه مودیان",
+                        "عدم نیاز به فرآیند اعتبارسنجی یا قرارداد"
+                    ],
+                    icon: "fas fa-money-bill-wave",
+                    color: "success"
+                },
+                "اعتباری با ضمانت": {
+                    name: "اعتباری با ضمانت",
+                    description: "خرید اعتباری با سقف اعتبار منفی در ازای قرارداد همراه با ارائه ضمانت.",
+                    requirements: [
+                        {type: "companyType", value: "any", desc: "هر نوع شرکتی"},
+                        {type: "capital", value: 0, desc: "بدون حداقل سرمایه (محدودیت سقف دارد)"},
+                        {type: "status", value: "فعال", desc: "وضعیت فعال"},
+                        {type: "guarantee", value: true, desc: "ارائه ضمانت الزامی است"},
+                        {type: "checkHistory", value: false, desc: "بدون سابقه چک برگشتی"}
+                    ],
+                    creditLimit: "بر اساس نوع ضمانت: چک صیادی (۱ برابر)، دیپوزیت (۳ برابر)، ضمانت‌نامه بانکی (۱ برابر)",
+                    maxLimit: "تا ۲۰ میلیارد ریال (تا سقف یک سوم سرمایه ثبتی)",
+                    settlementPeriod: "۱۴ روزه",
+                    steps: [
+                        "دریافت درخواست کتبی از سازمان",
+                        "اعتبارسنجی توسط تیم مشتریان سازمانی",
+                        "بررسی مدارک و ضمانت ارائه شده",
+                        "عقد قرارداد رسمی با ذکر جزئیات ضمانت",
+                        "تخصیص سقف اعتبار در سامانه",
+                        "ارسال قرارداد و ضمانت برای بایگانی به مسئول دفتر مدیرعامل"
+                    ],
+                    icon: "fas fa-file-contract",
+                    color: "primary"
+                },
+                "اعتباری با قرارداد بدون ضمانت": {
+                    name: "اعتباری با قرارداد بدون ضمانت",
+                    description: "خرید اعتباری با سقف اعتبار منفی با قرارداد اما بدون ارائه ضمانت‌نامه.",
+                    requirements: [
+                        {type: "companyType", value: "not مسئولیت محدود", desc: "به جز شرکت مسئولیت محدود"},
+                        {type: "capital", value: 100000000000, desc: "حداقل ۱۰۰ میلیارد ریال سرمایه"},
+                        {type: "status", value: "فعال", desc: "وضعیت فعال"},
+                        {type: "specialDocs", value: true, desc: "دارای مجوز/محصول ثبت شده یا قرارداد دولتی"},
+                        {type: "boursiOrGov", value: true, desc: "بورسی/دولتی/سهامدار بورسی دارد"},
+                        {type: "guarantee", value: false, desc: "نیاز به ضمانت ندارد"}
+                    ],
+                    creditLimit: "تا یک سوم سرمایه ثبتی",
+                    maxLimit: "حداکثر ۲۰ میلیارد ریال (نهادهای دولتی: ۵ میلیارد)",
+                    settlementPeriod: "۱۴ روزه (تا پایان تابستان از ۳۰ روز کاهش می‌یابد)",
+                    steps: [
+                        "دریافت درخواست رسمی از سازمان",
+                        "اعتبارسنجی دقیق توسط تیم مشتریان سازمانی",
+                        "بررسی مدارک ثبتی، مجوزها و قراردادهای دولتی",
+                        "عقد قرارداد رسمی بدون بند ضمانت",
+                        "تعیین سقف اعتبار بر اساس سرمایه ثبتی",
+                        "ارسال مستندات اعتبارسنجی و قرارداد برای بایگانی"
+                    ],
+                    icon: "fas fa-handshake",
+                    color: "warning"
+                },
+                "اعتباری بدون قرارداد": {
+                    name: "اعتباری بدون قرارداد",
+                    description: "خرید اعتباری و سقف اعتبار منفی بدون عقد قرارداد رسمی (بر اساس معرفی‌نامه).",
+                    requirements: [
+                        {type: "companyType", value: "not مسئولیت محدود", desc: "به جز شرکت مسئولیت محدود"},
+                        {type: "capital", value: 300000000000, desc: "حداقل ۳۰۰ میلیارد ریال سرمایه"},
+                        {type: "status", value: "فعال", desc: "وضعیت فعال"},
+                        {type: "specialDocs", value: true, desc: "دارای مجوز/محصول ثبت شده یا قرارداد دولتی"},
+                        {type: "boursiOrGov", value: true, desc: "بورسی/دولتی/سهامدار بورسی دارد"},
+                        {type: "introductionLetter", value: true, desc: "ارائه معرفی‌نامه رسمی"}
+                    ],
+                    creditLimit: "یک سوم سرمایه ثبتی",
+                    maxLimit: "حداکثر ۱۰ میلیارد ریال (نهادهای دولتی: ۳ میلیارد)",
+                    settlementPeriod: "۱۴ روزه (تا پایان تابستان از ۳۰ روز کاهش می‌یابد)",
+                    steps: [
+                        "دریافت معرفی‌نامه رسمی از سازمان",
+                        "اعتبارسنجی دقیق توسط تیم مشتریان سازمانی",
+                        "بررسی سرمایه ثبتی و شرایط سازمان",
+                        "تایید اعتبارسنجی توسط راهبر ارشد اجرایی",
+                        "فعال‌سازی اعتبار در سامانه بدون عقد قرارداد",
+                        "ارسال مستندات اعتبارسنجی و معرفی‌نامه برای بایگانی"
+                    ],
+                    icon: "fas fa-file-signature",
+                    color: "info"
+                }
+            },
 
-<label>ضمانت‌های ارائه‌شده</label>
-<label><input type="checkbox" id="gDeposit"> دیپوزیت نقدی</label>
-<label><input type="checkbox" id="gCheck"> چک صیادی</label>
-<label><input type="checkbox" id="gBank"> ضمانت‌نامه بانکی</label>
+            formatNumber: function(num) {
+                return new Intl.NumberFormat('fa-IR').format(num) + " ریال";
+            },
 
-<label>تعداد مجوزهای ثبت‌شده</label>
-<input type="text" id="licenseCount" placeholder="مثلا 3">
-
-<label>تعداد محصولات ثبت‌شده</label>
-<input type="text" id="productCount" placeholder="مثلا 2">
-
-<label>سایر شرایط اعتبارسنجی</label>
-<label><input type="checkbox" id="hasGovContract"> قرارداد دولتی / عمومی</label>
-<label><input type="checkbox" id="isBourse"> بورسی یا سهامدار دولتی</label>
-
-<button onclick="analyze()">تحلیل و پیشنهاد سیستم</button>
-
-<div id="result" class="result"></div>
-</div>
-
-<script>
-const num=x=>parseInt(x.replace(/,/g,''))||0
-const fmt=x=>x.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",")
-
-document.querySelectorAll("input[type=text]").forEach(i=>{
- i.addEventListener("input",()=>{
-  i.value=i.value.replace(/,/g,'').replace(/\D/g,'')
-  if(i.value)i.value=fmt(i.value)
- })
-})
-
-function analyze(){
- const capital=num(capitalInput.value)
- const req=num(requestedInput.value)
- const orgType=orgTypeSelect.value
- const legal=legalTypeSelect.value
-
- const licenseCount=num(licenseInput.value)
- const productCount=num(productInput.value)
-
- const hasGuarantee = gDeposit.checked || gCheck.checked || gBank.checked
-
- // امتیاز اعتبارسنجی آیین‌نامه‌ای
- let creditScore = 0
- creditScore += licenseCount
- creditScore += productCount
- if(hasGovContract.checked) creditScore += 2
- if(isBourse.checked) creditScore += 2
-
- let out=`<b>خروجی رسمی سیستم پیشنهاد اعتباری:</b><br>`
- out+=`<span class="small">امتیاز اعتبارسنجی محاسبه‌شده: ${creditScore}</span><br>`
-
- // ===== 1. با ضمانت =====
- let rule1 = (orgType==="government" && capital===0) ? 5_000_000_000 : capital/3
- let sug1 = Math.min(req, rule1)
-
- out+=`<hr><b>۱) قرارداد اعتباری با ضمانت</b><br>`
- out+=`سقف آیین‌نامه‌ای: ${fmt(Math.floor(rule1))} ریال<br>`
-
- if(!hasGuarantee){
-   out+=`<span class="no">مردود: ضمانت ارائه نشده.</span>`
- }else{
-   out+=`<span class="ok">پیشنهاد سیستم: ${fmt(Math.floor(sug1))} ریال</span>`
- }
-
- // ===== 2. بدون قرارداد =====
- let rule2 = (orgType==="government" && capital===0)
-   ? 5_000_000_000
-   : Math.min(capital/3,20_000_000_000)
- let sug2 = Math.min(req, rule2)
-
- out+=`<hr><b>۲) قرارداد اعتباری بدون قرارداد</b><br>`
- out+=`سقف آیین‌نامه‌ای: ${fmt(Math.floor(rule2))} ریال<br>`
-
- if(legal==="llc" && orgType!=="government"){
-   out+=`<span class="no">مردود: شرکت مسئولیت محدود.</span>`
- }else if(creditScore < 5 && !isBourse.checked && orgType!=="government"){
-   out+=`<span class="no">مردود: امتیاز اعتبارسنجی کمتر از حد آیین‌نامه (۵).</span>`
- }else{
-   out+=`<span class="ok">پیشنهاد سیستم: ${fmt(Math.floor(sug2))} ریال</span>`
- }
-
- // ===== 3. بدون ضمانت =====
- let rule3 = (orgType==="government" && capital===0)
-   ? 3_000_000_000
-   : Math.min(capital/3,10_000_000_000)
- let sug3 = Math.min(req, rule3)
-
- out+=`<hr><b>۳) قرارداد اعتباری بدون ضمانت</b><br>`
- out+=`سقف آیین‌نامه‌ای: ${fmt(Math.floor(rule3))} ریال<br>`
-
- if(legal==="llc" && orgType!=="government"){
-   out+=`<span class="no">مردود: شرکت مسئولیت محدود.</span>`
- }else if(capital < 300_000_000_000 && orgType!=="government"){
-   out+=`<span class="no">مردود: سرمایه ثبتی کمتر از ۳۰۰ میلیارد ریال.</span>`
- }else{
-   out+=`<span class="warn">پیشنهاد سیستم: ${fmt(Math.floor(sug3))} ریال (ریسک بالا)</span>`
- }
-
- out+=`<hr><b>قاعده تصمیم:</b> پیشنهاد نهایی سیستم حاصل اعمال دقیق آیین‌نامه بر داده‌های واقعی واردشده توسط اپراتور است.`
-
- result.innerHTML=out
-}
-
-const capitalInput=document.getElementById("capital")
-const requestedInput=document.getElementById("requested")
-const licenseInput=document.getElementById("licenseCount")
-const productInput=document.getElementById("productCount")
-const orgTypeSelect=document.getElementById("orgType")
-const legalTypeSelect=document.getElementById("legalType")
-</script>
-
-</body>
-</html>
+            checkCompatibility: function(companyData, contractType) {
+                const contract = this.contractTypes[contractType];
+                let score = 0;
+                let maxScore = contract.requirements.length;
+                let details = [];
+                
+                contract.requirements.forEach(req => {
+                    let match = false;
+                    let reason = "";
+                    
+                    switch(req.type) {
+                        case "companyType":
+                            if (req.value === "any") {
+                                match = true;
+                                reason = "هر نوع شرکتی قابل قبول است";
+                            } else if (req.value === "not مسئولیت محدود") {
+                                match = companyData.companyType !== "مسئولیت محدود";
+                                reason = match ? "نوع شرکت مناسب است" : "شرکت مسئولیت محدود مجاز نیست";
+                            }
+                            break;
+                            
+                        case "capital":
+                            if (req.value === 0) {
+                                match = true;
+                                reason = "بدون محدودیت سرمایه";
+                            } else {
+                                match = companyData.capital >= req.value;
+                                reason = match ? `سرمایه (${this.formatNumber(companyData.capital)}) کافی است` 
+                                              : `سرمایه کمتر از ${this.formatNumber(req.value)} ریال است`;
+                            }
+                            break;
+                            
+                        case "status":
+                            match = companyData.status === req.value;
+                            reason = match ? "وضعیت شرکت فعال است" : "وضعیت شرکت غیرفعال است";
+                            break;
+                            
+                        case "guarantee":
+                            if (req.value === true) {
+                                match = companyData.guarantee === "دارد";
+                                reason = match ? "مشتری می‌تواند ضمانت ارائه دهد" : "مشتوانی ارائه ضمانت ندارد";
+                            } else {
+                                match = true;
+                                reason = "نیاز به ضمانت ندارد";
+                            }
+                            break;
+                            
+                        case "checkHistory":
